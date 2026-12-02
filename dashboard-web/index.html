@@ -2,51 +2,145 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dashboard Sensores IoT</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 24px; background: #f5f6f8; color: #1f2937; }
-    .cards { display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 14px; }
-    .card-id { font-weight: bold; font-size: 1.1rem; }
-    .card-val { font-size: 1.5rem; margin: 6px 0; }
-    .card-ts { font-size: 0.8rem; color: #6b7280; }
-    .painel { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; background: #fff; }
-    th, td { border: 1px solid #d1d5db; padding: 8px; text-align: left; font-size: 0.9rem; }
-    th { background: #eef2f7; }
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #344054;
+      background: #f7f8fc;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #344054;
+      --muted: #7b8496;
+      --line: #e8eaf1;
+      --surface: #fff;
+      --lavender: #eeeaff;
+      --peach: #fff0e8;
+      --blue: #e8f3fb;
+      --mint: #e8f5ee;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: #f7f8fc;
+      color: var(--ink);
+    }
+
+    .pagina { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 42px 0 56px; }
+    .cabecalho { margin-bottom: 30px; }
+    .sobretitulo { margin: 0 0 8px; color: #8a82b4; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; }
+    h1 { margin: 0; color: #30364a; font-size: clamp(1.7rem, 4vw, 2.25rem); letter-spacing: -0.04em; }
+    .descricao { margin: 9px 0 0; color: var(--muted); font-size: 0.98rem; }
+    .secao { margin: 0 0 28px; }
+    .titulo-secao { margin: 0 0 14px; color: #434b60; font-size: 1.05rem; font-weight: 650; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+    .card {
+      min-width: 0;
+      padding: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(75, 85, 110, 0.07);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 5px 18px rgba(48, 54, 74, 0.045);
+    }
+    .card-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-nome { margin: 0; color: #50586c; font-size: 0.9rem; font-weight: 650; }
+    .card-id { padding: 5px 9px; border-radius: 20px; color: #626b7e; background: #f2f3f7; font-size: 0.72rem; font-weight: 650; }
+    .card-leitura-label { margin: 22px 0 2px; color: var(--muted); font-size: 0.69rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .card-val { margin: 0 0 9px; color: #30364a; font-size: clamp(1.55rem, 3vw, 2rem); font-weight: 650; letter-spacing: -0.04em; line-height: 1.2; overflow-wrap: anywhere; }
+    .card-ts { margin: 0; color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
+    .card--temperatura { background: linear-gradient(145deg, #fff 54%, var(--peach)); }
+    .card--umidade { background: linear-gradient(145deg, #fff 54%, var(--blue)); }
+    .card--luminosidade { background: linear-gradient(145deg, #fff 54%, var(--lavender)); }
+    .card--movimento { background: linear-gradient(145deg, #fff 54%, var(--mint)); }
+    .painel {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 5px 18px rgba(48, 54, 74, 0.04);
+    }
+    .grafico-wrap { position: relative; height: 300px; }
+    .tabela-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--muted); background: #fafaff; font-size: 0.73rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    td { padding: 13px 14px; border-bottom: 1px solid #f0f1f5; color: #50586c; font-size: 0.88rem; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fbfaff; }
+    .sensor-tag { display: inline-block; padding: 5px 9px; border-radius: 20px; background: #f1efff; color: #6b62a0; font-size: 0.75rem; font-weight: 650; }
+    .vazio { padding: 24px 14px; color: var(--muted); text-align: center; }
+
+    @media (max-width: 600px) {
+      .pagina { width: calc(100% - 32px); padding-top: 28px; }
+      .cabecalho { margin-bottom: 24px; }
+      .cards { gap: 12px; }
+      .card { padding: 16px; }
+      .card-leitura-label { margin-top: 16px; }
+      .painel { padding: 16px; }
+      .grafico-wrap { height: 250px; }
+      th, td { padding: 11px 12px; }
+    }
   </style>
 </head>
 <body>
-  <h1>Monitoramento de Sensores IoT</h1>
+  <main class="pagina">
+    <header class="cabecalho">
+      <p class="sobretitulo">Painel de monitoramento</p>
+      <h1>Sensores IoT</h1>
+      <p class="descricao">Acompanhe as leituras recentes dos seus dispositivos.</p>
+    </header>
 
-  <div class="cards" id="cardsSensores"></div>
+    <section class="secao" aria-labelledby="titulo-sensores">
+      <h2 class="titulo-secao" id="titulo-sensores">Visão geral dos sensores</h2>
+      <div class="cards" id="cardsSensores"></div>
+    </section>
 
-  <div class="painel">
-    <canvas id="graficoSensores" height="90"></canvas>
-  </div>
+    <section class="secao" aria-labelledby="titulo-grafico">
+      <h2 class="titulo-secao" id="titulo-grafico">Histórico de leituras</h2>
+      <div class="painel">
+        <div class="grafico-wrap">
+          <canvas id="graficoSensores" role="img" aria-label="Grafico com historico das leituras por sensor"></canvas>
+        </div>
+      </div>
+    </section>
 
-  <div class="painel">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Sensor</th>
-          <th>Valor</th>
-          <th>Timestamp</th>
-        </tr>
-      </thead>
-      <tbody id="tabelaLeituras"></tbody>
-    </table>
-  </div>
+    <section class="secao" aria-labelledby="titulo-tabela">
+      <h2 class="titulo-secao" id="titulo-tabela">Leituras recentes</h2>
+      <div class="painel tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Registro</th>
+              <th scope="col">Sensor</th>
+              <th scope="col">Valor</th>
+              <th scope="col">Data e hora</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaLeituras"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
   <script>
     const SENSORES = ["T010", "H001", "L001", "M001"];
+    const DETALHES_SENSORES = {
+      T010: { nome: "Temperatura", unidade: "°C", classe: "temperatura" },
+      H001: { nome: "Umidade", unidade: "%", classe: "umidade" },
+      L001: { nome: "Luminosidade", unidade: "lx", classe: "luminosidade" },
+      M001: { nome: "Movimento", unidade: "", classe: "movimento" }
+    };
     const CORES = {
-      T010: "#dc2626",
-      H001: "#2563eb",
-      L001: "#d97706",
-      M001: "#16a34a"
+      T010: "#e89a83",
+      H001: "#82b7d5",
+      L001: "#a99bd8",
+      M001: "#83b99b"
     };
 
     const ctx = document.getElementById("graficoSensores").getContext("2d");
@@ -59,11 +153,31 @@
           data: [],
           borderColor: CORES[id],
           backgroundColor: CORES[id],
-          tension: 0.2,
+          pointBackgroundColor: CORES[id],
+          pointBorderColor: "#fff",
+          pointBorderWidth: 2,
+          pointRadius: 3,
+          borderWidth: 2,
+          tension: 0.35,
           spanGaps: true
         }))
       },
-      options: { animation: false }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { intersect: false, mode: "index" },
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: { usePointStyle: true, pointStyle: "circle", boxWidth: 8, padding: 20, color: "#697386" }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: "#8991a1", maxRotation: 0, autoSkip: true } },
+          y: { grid: { color: "#f0f1f5" }, ticks: { color: "#8991a1" }, border: { display: false } }
+        }
+      }
     });
 
     function renderizarCards(dados) {
@@ -77,12 +191,26 @@
       const container = document.getElementById("cardsSensores");
       container.innerHTML = SENSORES.map(id => {
         const reg = ultimas[id];
+        const sensor = DETALHES_SENSORES[id];
+        const valor = reg
+          ? id === "M001"
+            ? Number(reg.value) ? "Detectado" : "Sem movimento"
+            : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: id === "L001" ? 0 : 1 }).format(reg.value)} ${sensor.unidade}`
+          : "--";
+        const instante = reg ? new Date(reg.timestamp) : null;
+        const dataFormatada = instante && !Number.isNaN(instante.getTime())
+          ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(instante)
+          : reg ? reg.timestamp : "Aguardando primeira leitura";
         return `
-          <div class="card">
-            <div class="card-id">${id}</div>
-            <div class="card-val">${reg ? reg.value : "--"}</div>
-            <div class="card-ts">${reg ? reg.timestamp : "Sem leitura"}</div>
-          </div>
+          <article class="card card--${sensor.classe}">
+            <div class="card-topo">
+              <h3 class="card-nome">${sensor.nome}</h3>
+              <span class="card-id">${id}</span>
+            </div>
+            <p class="card-leitura-label">Última leitura</p>
+            <p class="card-val">${valor}</p>
+            <p class="card-ts">${reg ? `Atualizado em ${dataFormatada}` : dataFormatada}</p>
+          </article>
         `;
       }).join("");
     }
@@ -104,14 +232,14 @@
 
     function renderizarTabela(dados) {
       const corpo = document.getElementById("tabelaLeituras");
-      corpo.innerHTML = dados.map(item => `
+      corpo.innerHTML = dados.length ? dados.map(item => `
         <tr>
           <td>${item.id}</td>
-          <td>${item.sensorId}</td>
+          <td><span class="sensor-tag">${DETALHES_SENSORES[item.sensorId]?.nome || item.sensorId}</span></td>
           <td>${item.value}</td>
           <td>${item.timestamp}</td>
         </tr>
-      `).join("");
+      `).join("") : '<tr><td class="vazio" colspan="4">Nenhuma leitura recebida ainda.</td></tr>';
     }
 
     async function atualizarDashboard() {
