@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard Sensores IoT</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; background: #f5f6f8; color: #1f2937; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 14px; }
+    .card-id { font-weight: bold; font-size: 1.1rem; }
+    .card-val { font-size: 1.5rem; margin: 6px 0; }
+    .card-ts { font-size: 0.8rem; color: #6b7280; }
+    .painel { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border: 1px solid #d1d5db; padding: 8px; text-align: left; font-size: 0.9rem; }
+    th { background: #eef2f7; }
+  </style>
+</head>
+<body>
+  <h1>Monitoramento de Sensores IoT</h1>
+
+  <div class="cards" id="cardsSensores"></div>
+
+  <div class="painel">
+    <canvas id="graficoSensores" height="90"></canvas>
+  </div>
+
+  <div class="painel">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Sensor</th>
+          <th>Valor</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaLeituras"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const SENSORES = ["T010", "H001", "L001", "M001"];
+    const CORES = {
+      T010: "#dc2626",
+      H001: "#2563eb",
+      L001: "#d97706",
+      M001: "#16a34a"
+    };
+
+    const ctx = document.getElementById("graficoSensores").getContext("2d");
+    const grafico = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: SENSORES.map(id => ({
+          label: id,
+          data: [],
+          borderColor: CORES[id],
+          backgroundColor: CORES[id],
+          tension: 0.2,
+          spanGaps: true
+        }))
+      },
+      options: { animation: false }
+    });
+
+    function renderizarCards(dados) {
+      const ultimas = {};
+      for (const item of dados) {
+        if (!ultimas[item.sensorId]) {
+          ultimas[item.sensorId] = item;
+        }
+      }
+
+      const container = document.getElementById("cardsSensores");
+      container.innerHTML = SENSORES.map(id => {
+        const reg = ultimas[id];
+        return `
+          <div class="card">
+            <div class="card-id">${id}</div>
+            <div class="card-val">${reg ? reg.value : "--"}</div>
+            <div class="card-ts">${reg ? reg.timestamp : "Sem leitura"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderizarGrafico(dadosCronologicos) {
+      const rotulos = [...new Set(dadosCronologicos.map(item => item.timestamp.slice(11, 19)))];
+      grafico.data.labels = rotulos;
+
+      grafico.data.datasets.forEach(dataset => {
+        dataset.data = rotulos.map(hora => {
+          const encontrado = dadosCronologicos.find(
+            item => item.sensorId === dataset.label && item.timestamp.slice(11, 19) === hora
+          );
+          return encontrado ? encontrado.value : null;
+        });
+      });
+      grafico.update();
+    }
+
+    function renderizarTabela(dados) {
+      const corpo = document.getElementById("tabelaLeituras");
+      corpo.innerHTML = dados.map(item => `
+        <tr>
+          <td>${item.id}</td>
+          <td>${item.sensorId}</td>
+          <td>${item.value}</td>
+          <td>${item.timestamp}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function atualizarDashboard() {
+      try {
+        const resp = await fetch("http://localhost:8080/api/sensor/data?limite=40");
+        const dados = await resp.json();
+        renderizarCards(dados);
+        renderizarGrafico([...dados].reverse());
+        renderizarTabela(dados);
+      } catch (erro) {
+        console.error("Falha ao buscar leituras:", erro);
+      }
+    }
+
+    atualizarDashboard();
+    setInterval(atualizarDashboard, 3000);
+  </script>
+</body>
+</html>

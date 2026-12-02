@@ -1,0 +1,132 @@
+# Simulador de Sensores IoT
+
+Projeto didático para simular sensores IoT, enviar leituras para uma API REST e exibi-las em um dashboard web.
+
+## Componentes
+
+- `api-sensores/app.py`: API FastAPI que recebe e lista leituras.
+- `api-sensores/sensores.db`: banco SQLite criado automaticamente pela API.
+- `simulador-iot/simulador.py`: gera leituras periódicas dos sensores.
+- `dashboard-web/index.html`: dashboard responsável por cards, gráfico e tabela.
+
+## Sensores simulados
+
+| Sensor | ID | Tipo | Faixa |
+|---|---|---|---|
+| Temperatura | `T010` | `temperature` | 18 a 34 |
+| Umidade | `H001` | `humidity` | 35 a 85 |
+| Luminosidade | `L001` | `luminosity` | 0 a 1000 |
+| Movimento | `M001` | `motion` | 0 ou 1 |
+
+## Requisitos
+
+- Python 3.10 ou superior
+- Navegador web
+- Conexão com internet para carregar o Chart.js pelo CDN
+
+## Instalação
+
+No diretório raiz do projeto, crie e ative um ambiente virtual:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+
+```
+
+Instale as dependências:
+
+```powershell
+pip install fastapi uvicorn pydantic requests
+
+```
+
+## Executando o projeto
+
+Abra três terminais no diretório raiz.
+
+### 1. Iniciar a API
+
+```powershell
+uvicorn api-sensores.app:app --host 0.0.0.0 --port 8080 --reload
+
+```
+
+A documentação interativa da API fica disponível em:
+
+* Swagger UI: http://localhost:8080/docs
+* OpenAPI: http://localhost:8080/openapi.json
+
+### 2. Iniciar o simulador
+
+```powershell
+python simulador-iot/simulador.py
+
+```
+
+O simulador envia uma leitura de cada sensor a cada 3 segundos.
+
+### 3. Abrir o dashboard
+
+Abra o arquivo [dashboard-web/index.html](https://www.google.com/search?q=dashboard-web/index.html) no navegador ou execute um servidor web local:
+
+```powershell
+python -m http.server 5500 --directory dashboard-web
+
+```
+
+Depois, acesse http://localhost:5500.
+
+## API
+
+### Registrar leitura
+
+```http
+POST /api/sensor/data
+Content-Type: application/json
+
+```
+
+Exemplo de corpo:
+
+```json
+{
+  "sensorId": "T010",
+  "type": "temperature",
+  "value": 26.4,
+  "timestamp": "2026-12-01T20:50:19Z"
+}
+
+```
+
+Resposta:
+
+```json
+{
+  "status": "salvo"
+}
+
+```
+
+### Listar leituras
+
+```http
+GET /api/sensor/data?limite=50
+
+```
+
+O parâmetro `limite` define o número máximo de leituras retornadas, em ordem decrescente de registro.
+
+## Banco de dados
+
+Na primeira inicialização da API, o SQLite cria a tabela `leituras` em `api-sensores/sensores.db`.
+
+Campos persistidos:
+
+* `id`: identificador automático
+* `sensorId`: identificador do sensor
+* `value`: valor medido
+* `timestamp`: data e hora da leitura
+
+
+<FollowUp label="Quer que eu ajude a montar o roteiro do vídeo explicativo?" query="Pode montar um roteiro prático para gravar o vídeo explicativo demonstrando o código e o sistema funcionando?"/>

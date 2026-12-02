@@ -1,0 +1,28 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Banco SQLite local
+api-sensores/sensores.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Ambientes e segredos
+.env
+.env.*
+
+# Logs
+logs/
+*.log
+
+# IDE e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
