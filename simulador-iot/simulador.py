@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import requests
 
-URL_API = "http://127.0.0.1:8080/api/sensor/data"
+URL_API = "http://localhost:8080/api/sensor/data"
 
 
 def onda_diaria(fase, pico=0.625):
@@ -63,13 +63,16 @@ class SensorMovimento(SensorSimulado):
 
 
 class SimuladorSensores:
-    def __init__(self, url=URL_API, intervalo=3, ciclo_dia=600, chance_falha=0.01, desligados=()):
+    def __init__(self, url=URL_API, intervalo=3, ciclo_dia=600, chance_falha=0.0, desligados=()):
         self.url = url
         self.intervalo = intervalo
         self.ciclo_dia = ciclo_dia
         self.chance_falha = chance_falha
         self.desligados = {sensor.upper() for sensor in desligados}
         self.inicio = time.monotonic()
+        # Reaproveita a mesma conexão HTTP entre os envios. No Windows, abrir uma
+        # conexão nova com "localhost" a cada leitura chega a levar 2 segundos.
+        self.http = requests.Session()
         self.sensores = [
             SensorSimulado(
                 "T010", "temperature", 18.0, 34.0, 1,
@@ -103,13 +106,15 @@ class SimuladorSensores:
         if self.chance_falha and random.random() < self.chance_falha:
             duracao = random.randint(15, 40)
             sensor.offline_ate = agora + duracao
-            print(f"[FALHA] {sensor.identificador} sem sinal por {duracao} s")
+            print(f"[SEM SINAL] {sensor.identificador} ficará {duracao} s sem enviar (falha simulada)")
             return False
         return True
 
     def executar(self):
         print("Simulador iniciado. Pressione Ctrl+C para encerrar.")
-        print(f"Um dia simulado dura {self.ciclo_dia} s. Chance de falha por envio: {self.chance_falha:.0%}.")
+        print(f"Enviando para {self.url} a cada {self.intervalo:g} s. Um dia simulado dura {self.ciclo_dia:g} s.")
+        if self.chance_falha:
+            print(f"Falhas simuladas ativas: {self.chance_falha:.0%} de chance por envio.")
         if self.desligados:
             print(f"Sensores desligados: {', '.join(sorted(self.desligados))}")
         try:
@@ -125,7 +130,7 @@ class SimuladorSensores:
                         continue
                     payload = sensor.criar_payload(timestamp, fase)
                     try:
-                        resposta = requests.post(self.url, json=payload, timeout=5)
+                        resposta = self.http.post(self.url, json=payload, timeout=5)
                         print(f"[{resposta.status_code}] {payload}")
                     except requests.RequestException as erro:
                         print(f"[ERRO] {sensor.identificador}: {erro}")
@@ -139,8 +144,8 @@ def ler_argumentos():
     parser.add_argument("--url", default=URL_API, help="endereço da API (padrão: %(default)s)")
     parser.add_argument("--intervalo", type=float, default=3, help="segundos entre envios (padrão: %(default)s)")
     parser.add_argument("--ciclo-dia", type=float, default=600, help="duração de um dia simulado em segundos (padrão: %(default)s)")
-    parser.add_argument("--chance-falha", type=float, default=0.01, help="chance de um sensor cair a cada envio, de 0 a 1 (padrão: %(default)s)")
-    parser.add_argument("--sem-falhas", action="store_true", help="desativa as quedas aleatórias")
+    parser.add_argument("--simular-falhas", action="store_true", help="faz os sensores ficarem sem sinal de vez em quando")
+    parser.add_argument("--chance-falha", type=float, default=0.01, help="chance de queda por envio com --simular-falhas, de 0 a 1 (padrão: %(default)s)")
     parser.add_argument("--desligar", nargs="+", default=[], metavar="ID", help="sensores que não enviam nada (ex.: --desligar H001 L001)")
     return parser.parse_args()
 
@@ -151,6 +156,6 @@ if __name__ == "__main__":
         url=args.url,
         intervalo=args.intervalo,
         ciclo_dia=args.ciclo_dia,
-        chance_falha=0 if args.sem_falhas else args.chance_falha,
+        chance_falha=args.chance_falha if args.simular_falhas else 0,
         desligados=args.desligar,
     ).executar()

@@ -65,7 +65,7 @@ python simulador-iot/simulador.py
 
 O simulador envia uma leitura de cada sensor a cada 3 segundos. Os valores variam aos poucos a partir da leitura anterior e seguem um dia simulado (por padrão, 10 minutos = 1 dia): a temperatura sobe à tarde, a umidade cai quando esquenta, a luminosidade vai a quase zero à noite e o movimento é mais frequente de dia.
 
-Para simular falhas, cada sensor tem 1% de chance por envio de ficar de 15 a 40 segundos sem sinal. O dashboard marca como "Sem sinal" o sensor que passa 12 segundos sem enviar e avisa quando ele volta.
+O dashboard marca como "Sem sinal" o sensor que passa 12 segundos sem enviar e avisa quando ele volta. Por padrão, os quatro sensores enviam sempre; as falhas só acontecem com as opções abaixo.
 
 Opções:
 
@@ -73,8 +73,8 @@ Opções:
 | --- | --- |
 | `--intervalo 3` | segundos entre envios |
 | `--ciclo-dia 600` | duração de um dia simulado, em segundos |
-| `--chance-falha 0.01` | chance de um sensor cair a cada envio (0 a 1) |
-| `--sem-falhas` | desativa as quedas aleatórias |
+| `--simular-falhas` | cada sensor pode ficar de 15 a 40 s sem enviar |
+| `--chance-falha 0.01` | chance de queda por envio com `--simular-falhas` (0 a 1) |
 | `--desligar H001 L001` | sensores que não enviam nada |
 
 Exemplo para demonstrar a queda de um sensor:
