@@ -1,34 +1,22 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-tema="escuro">
+<html lang="pt-BR" data-tema="claro">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dashboard Sensores IoT</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilo.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-  <div class="fundo" aria-hidden="true">
-    <span class="bolha bolha--1"></span>
-    <span class="bolha bolha--2"></span>
-    <span class="bolha bolha--3"></span>
-    <span class="grade"></span>
-  </div>
-
-  <main class="pagina">
-    <header class="cabecalho">
+  <header class="barra">
+    <div class="barra-conteudo">
       <div class="marca">
-        <span class="marca-icone" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/><circle cx="12" cy="12" r="2"/></svg>
-        </span>
-        <div>
-          <p class="sobretitulo">Painel de monitoramento</p>
-          <h1>Sensores <span class="destaque">IoT</span></h1>
-          <p class="descricao">Leituras em tempo real dos dispositivos conectados.</p>
-        </div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+        <strong>Sensores IoT</strong>
+        <span>Monitoramento</span>
       </div>
 
       <div class="acoes">
@@ -42,36 +30,43 @@
           <svg class="icone-lua" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="kpis" aria-label="Resumo">
-      <div class="kpi" style="--i:0">
-        <span class="kpi-rotulo">Total de registros</span>
+  <main class="pagina">
+    <div class="cabecalho entrada">
+      <h1>Visão geral</h1>
+      <p class="descricao">Leituras recebidas da API a cada 3 segundos.</p>
+    </div>
+
+    <section class="kpis entrada" style="--i:1" aria-label="Resumo">
+      <div class="kpi">
+        <span class="kpi-rotulo">Registros no banco</span>
         <span class="kpi-valor" id="kpiTotal">0</span>
       </div>
-      <div class="kpi" style="--i:1">
+      <div class="kpi">
         <span class="kpi-rotulo">Recebidos nesta sessão</span>
         <span class="kpi-valor" id="kpiSessao">0</span>
       </div>
-      <div class="kpi" style="--i:2">
+      <div class="kpi">
         <span class="kpi-rotulo">Sensores ativos</span>
-        <span class="kpi-valor"><span id="kpiAtivos">0</span><small>/4</small></span>
+        <span class="kpi-valor"><span id="kpiAtivos">0</span><small> / 4</small></span>
       </div>
-      <div class="kpi" style="--i:3">
-        <span class="kpi-rotulo">Último registro</span>
-        <span class="kpi-valor" id="kpiUltimo">—</span>
+      <div class="kpi">
+        <span class="kpi-rotulo">Alertas na sessão</span>
+        <span class="kpi-valor" id="kpiAlertas">0</span>
       </div>
     </section>
 
-    <section class="secao" aria-labelledby="titulo-sensores">
-      <h2 class="titulo-secao" id="titulo-sensores">Visão geral dos sensores</h2>
+    <section class="secao entrada" style="--i:2" aria-labelledby="titulo-sensores">
+      <h2 class="titulo-secao" id="titulo-sensores">Sensores</h2>
       <div class="cards" id="cardsSensores"></div>
     </section>
 
-    <div class="duas-colunas">
+    <div class="duas-colunas entrada" style="--i:3">
       <section class="secao" aria-labelledby="titulo-grafico">
         <div class="titulo-linha">
-          <h2 class="titulo-secao" id="titulo-grafico">Histórico de leituras</h2>
+          <h2 class="titulo-secao" id="titulo-grafico">Histórico</h2>
           <div class="abas" id="abas" role="tablist" aria-label="Escolher sensor do gráfico"></div>
         </div>
         <div class="painel">
@@ -85,7 +80,7 @@
       <section class="secao" aria-labelledby="titulo-tabela">
         <div class="titulo-linha">
           <h2 class="titulo-secao" id="titulo-tabela">Leituras recentes</h2>
-          <span class="ao-vivo"><span></span>ao vivo</span>
+          <span class="titulo-nota">Últimos 30 registros</span>
         </div>
         <div class="painel painel--tabela">
           <table>
@@ -105,7 +100,7 @@
       </section>
     </div>
 
-    <footer class="rodape">Simulador de Sensores IoT · API FastAPI · atualização a cada 3 s</footer>
+    <footer class="rodape">Simulador de Sensores IoT · API FastAPI + SQLite</footer>
   </main>
 
   <div class="toasts" id="toasts" aria-live="polite"></div>

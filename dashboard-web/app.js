@@ -27,6 +27,7 @@ const estado = {
   primeira: true,
   ultimoId: 0,
   sessao: 0,
+  alertas: 0,
   online: null,
   ultimaResposta: null,
   sensorGrafico: "T010",
@@ -96,24 +97,23 @@ function animarNumero(elemento, de, para, casas, duracao = 900) {
 
 /* ===== Cards ===== */
 function montarCards() {
-  $("#cardsSensores").innerHTML = ORDEM.map((id, i) => {
+  $("#cardsSensores").innerHTML = ORDEM.map(id => {
     const sensor = SENSORES[id];
     const indicador = sensor.binario
-      ? '<div class="radar"><span class="radar-ponto"></span><span class="radar-texto" data-radar>Aguardando</span></div>'
-      : `<div class="medidor-trilho"><span data-medidor></span></div>
-         <div class="medidor-faixa"><span>${sensor.min}</span><span>${sensor.max} ${sensor.unidade}</span></div>`;
+      ? '<div class="presenca"><span class="presenca-ponto"></span><span class="presenca-texto" data-presenca>Aguardando</span></div>'
+      : `<div class="medidor">
+           <div class="medidor-trilho"><span data-medidor></span></div>
+           <div class="medidor-faixa"><span>${sensor.min}</span><span>${sensor.max} ${sensor.unidade}</span></div>
+         </div>`;
     return `
-      <article class="card card--${sensor.classe}" data-sensor="${id}" style="--cor: var(${sensor.cor}); --i: ${i}">
-        <span class="card-pulso"></span>
+      <article class="card card--${sensor.classe}" data-sensor="${id}" style="--cor: var(${sensor.cor})">
         <header class="card-topo">
           <span class="card-icone">${ICONES[sensor.classe]}</span>
-          <div>
-            <h3 class="card-nome">${sensor.nome}</h3>
-            <span class="card-id">${id}</span>
-          </div>
-          <span class="tendencia" data-tendencia>${ICONES.seta}<b></b></span>
+          <h3 class="card-nome">${sensor.nome}</h3>
+          <span class="card-id">${id}</span>
         </header>
         <div class="card-valor"><span data-valor>--</span><small>${sensor.binario ? "" : sensor.unidade}</small></div>
+        ${sensor.binario ? "" : `<p class="tendencia" data-tendencia>${ICONES.seta}<b></b><span>desde a leitura anterior</span></p>`}
         ${indicador}
         <svg class="sparkline" viewBox="0 0 240 56" aria-hidden="true">
           <path class="area" data-area></path>
@@ -123,14 +123,6 @@ function montarCards() {
         <p class="card-ts">${ICONES.relogio}<span data-ts>Aguardando primeira leitura</span></p>
       </article>`;
   }).join("");
-
-  document.querySelectorAll(".card").forEach(card => {
-    card.addEventListener("pointermove", evento => {
-      const caixa = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${evento.clientX - caixa.left}px`);
-      card.style.setProperty("--my", `${evento.clientY - caixa.top}px`);
-    });
-  });
 }
 
 function desenharSparkline(card, id, lista) {
@@ -184,7 +176,7 @@ function atualizarCards() {
     if (sensor.binario) {
       elValor.textContent = textoValor(id, valor);
       card.dataset.ativo = valor ? "1" : "0";
-      $("[data-radar]", card).textContent = valor ? "Presença no ambiente" : "Ambiente sem presença";
+      $("[data-presenca]", card).textContent = valor ? "Presença no ambiente" : "Ambiente sem presença";
     } else {
       const inicial = anterior ? anterior.valor : sensor.min;
       animarNumero(elValor, inicial, valor, sensor.casas);
@@ -216,14 +208,20 @@ function atualizarCards() {
 function verificarAlerta(id, valorAnterior, valor, leitura) {
   const quando = hora(leitura.timestamp);
   if (id === "M001" && valor === 1 && valorAnterior !== 1) {
-    mostrarToast("Movimento detectado", `Sensor M001 · ${quando}`, "--c-mov", ICONES.movimento);
+    registrarAlerta("Movimento detectado", `Sensor M001 às ${quando}`, "--c-mov", ICONES.movimento);
   }
   if (id === "T010" && valor >= 32 && (valorAnterior === null || valorAnterior < 32)) {
-    mostrarToast("Temperatura elevada", `${textoValor(id, valor)} no sensor T010`, "--c-temp", ICONES.temperatura);
+    registrarAlerta("Temperatura acima de 32 °C", `${textoValor(id, valor)} no sensor T010`, "--c-temp", ICONES.temperatura);
   }
   if (id === "H001" && valor <= 40 && (valorAnterior === null || valorAnterior > 40)) {
-    mostrarToast("Umidade baixa", `${textoValor(id, valor)} no sensor H001`, "--c-umid", ICONES.umidade);
+    registrarAlerta("Umidade abaixo de 40 %", `${textoValor(id, valor)} no sensor H001`, "--c-umid", ICONES.umidade);
   }
+}
+
+function registrarAlerta(titulo, texto, corVar, icone) {
+  estado.alertas += 1;
+  $("#kpiAlertas").textContent = estado.alertas;
+  mostrarToast(titulo, texto, corVar, icone);
 }
 
 function mostrarToast(titulo, texto, corVar, icone) {
@@ -306,12 +304,12 @@ function criarGrafico() {
       labels: [],
       datasets: [{
         data: [],
-        borderWidth: 2.5,
-        tension: 0.4,
+        borderWidth: 2,
+        tension: 0.3,
         fill: true,
         pointRadius: 0,
-        pointHoverRadius: 6,
-        pointHoverBorderWidth: 3,
+        pointHoverRadius: 4,
+        pointHoverBorderWidth: 2,
         pointHitRadius: 14
       }]
     },
@@ -323,12 +321,12 @@ function criarGrafico() {
       plugins: {
         legend: { display: false },
         tooltip: {
-          padding: 12,
-          cornerRadius: 10,
+          padding: 10,
+          cornerRadius: 6,
           borderWidth: 1,
           displayColors: false,
           titleFont: { weight: "600" },
-          bodyFont: { size: 14, weight: "700" },
+          bodyFont: { size: 13, weight: "600" },
           callbacks: { label: contexto => textoValor(estado.sensorGrafico, contexto.parsed.y) }
         }
       },
@@ -369,12 +367,12 @@ function desenharGrafico(trocouSensor) {
   conjunto.borderColor = cor;
   conjunto.pointHoverBackgroundColor = cor;
   conjunto.stepped = sensor.binario ? "middle" : false;
-  conjunto.tension = sensor.binario ? 0 : 0.4;
+  conjunto.tension = sensor.binario ? 0 : 0.3;
   conjunto.backgroundColor = contexto => {
     const { ctx, chartArea } = contexto.chart;
     if (!chartArea) return "transparent";
     const degrade = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-    degrade.addColorStop(0, comAlfa(cor, 0.35));
+    degrade.addColorStop(0, comAlfa(cor, 0.12));
     degrade.addColorStop(1, comAlfa(cor, 0));
     return degrade;
   };
@@ -437,11 +435,6 @@ function atualizarKpis(dados, novos) {
   kpiTotal.dataset.valor = total;
   animarNumero(kpiSessao, Number(kpiSessao.dataset.valor || 0), estado.sessao, 0, 600);
   kpiSessao.dataset.valor = estado.sessao;
-  $("#kpiUltimo").textContent = total ? `#${total}` : "—";
-
-  if (novos.length) {
-    [kpiTotal, kpiSessao, $("#kpiUltimo")].forEach(el => reiniciarClasse(el, "subiu"));
-  }
 }
 
 function definirOnline(online) {
