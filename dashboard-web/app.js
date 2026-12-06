@@ -3,6 +3,7 @@ const LIMITE = 80;
 const INTERVALO = 3000;
 const PONTOS_SPARK = 16;
 const LINHAS_TABELA = 30;
+const SEM_SINAL_MS = 12000; // sem leitura por 4 ciclos = sensor sem sinal
 
 const ICONES = {
   temperatura: '<svg viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
@@ -11,6 +12,7 @@ const ICONES = {
   movimento: '<svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
   conectado: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
   erro: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>',
+  semSinal: '<svg viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M2 8.82a15 15 0 0 1 4.17-2.65M10.66 5c4.01-.36 8.14.9 11.34 3.76M16.85 11.25a10 10 0 0 1 2.22 1.68M5 13a10 10 0 0 1 5.24-2.76M12 20h.01"/></svg>',
   relogio: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   seta: '<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
 };
@@ -32,7 +34,8 @@ const estado = {
   ultimaResposta: null,
   sensorGrafico: "T010",
   porSensor: {},
-  cards: {}
+  cards: {},
+  semSinal: {}
 };
 
 const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -110,6 +113,7 @@ function montarCards() {
         <header class="card-topo">
           <span class="card-icone">${ICONES[sensor.classe]}</span>
           <h3 class="card-nome">${sensor.nome}</h3>
+          <span class="card-sinal">${ICONES.semSinal}Sem sinal</span>
           <span class="card-id">${id}</span>
         </header>
         <div class="card-valor"><span data-valor>--</span><small>${sensor.binario ? "" : sensor.unidade}</small></div>
@@ -451,17 +455,34 @@ function definirOnline(online) {
   }
 }
 
-function relogio() {
-  for (const id of ORDEM) {
-    const info = estado.cards[id];
-    if (info) $(`.card[data-sensor="${id}"] [data-ts]`).textContent = `Atualizado ${relativo(info.timestamp)}`;
-  }
+function semSinal(id) {
+  const data = estado.cards[id] && paraData(estado.cards[id].timestamp);
+  return !data || Date.now() - data.getTime() > SEM_SINAL_MS;
+}
 
-  const ativos = ORDEM.filter(id => {
-    const data = estado.cards[id] && paraData(estado.cards[id].timestamp);
-    return data && Date.now() - data.getTime() < 30000;
-  }).length;
-  $("#kpiAtivos").textContent = ativos;
+function verificarSinal(id) {
+  const info = estado.cards[id];
+  if (!info) return;
+  const card = $(`.card[data-sensor="${id}"]`);
+  const caiu = semSinal(id);
+  $("[data-ts]", card).textContent = caiu ? `Última leitura ${relativo(info.timestamp)}` : `Atualizado ${relativo(info.timestamp)}`;
+
+  // com a API fora do ar, todos parariam juntos: o aviso de conexão já cobre esse caso
+  if (!estado.online || estado.semSinal[id] === caiu) return;
+  const primeiraVerificacao = estado.semSinal[id] === undefined;
+  estado.semSinal[id] = caiu;
+  card.classList.toggle("sem-sinal", caiu);
+
+  if (caiu) {
+    registrarAlerta(`${SENSORES[id].nome} sem sinal`, `O sensor ${id} parou de enviar leituras.`, "--c-perigo", ICONES.semSinal);
+  } else if (!primeiraVerificacao) {
+    mostrarToast(`${SENSORES[id].nome} voltou`, `O sensor ${id} voltou a enviar leituras.`, "--c-ok", ICONES.conectado);
+  }
+}
+
+function relogio() {
+  ORDEM.forEach(verificarSinal);
+  $("#kpiAtivos").textContent = ORDEM.filter(id => !semSinal(id)).length;
 
   const sub = $("#statusSub");
   if (estado.ultimaResposta && estado.online) {
@@ -492,6 +513,7 @@ function processar(dados) {
   if (novos.length) reiniciarClasse($("#status"), "ping");
   estado.ultimoId = Math.max(estado.ultimoId, maiorId);
   estado.primeira = false;
+  relogio();
 }
 
 async function buscarLeituras() {

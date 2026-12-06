@@ -234,6 +234,30 @@ h1 { margin: 0; color: var(--titulo); font-size: 1.5rem; font-weight: 650; lette
 .sparkline .area { stroke: none; fill: var(--cor); opacity: .07; }
 .sparkline circle { fill: var(--cor); stroke: var(--superficie); stroke-width: 2; vector-effect: non-scaling-stroke; }
 
+/* sensor sem sinal */
+.card-sinal {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: var(--raio-p);
+  color: var(--c-perigo);
+  background: color-mix(in srgb, var(--c-perigo) 12%, transparent);
+  font-size: .72rem;
+  font-weight: 600;
+}
+.card-sinal svg { width: 12px; height: 12px; }
+.card.sem-sinal { --cor: var(--borda-forte) !important; border-style: dashed; border-color: var(--borda-forte); animation: sinal-caiu .5s ease-out; }
+.card.sem-sinal .card-sinal { display: inline-flex; animation: aparecer .3s var(--suave); }
+.card.sem-sinal .card-id { margin-left: 8px; }
+.card.sem-sinal .card-icone { color: var(--apoio); }
+.card.sem-sinal .card-valor, .card.sem-sinal .tendencia b { color: var(--apoio); }
+.card.sem-sinal .tendencia { visibility: hidden; }
+.card.sem-sinal .presenca-ponto { animation: none; background: var(--borda-forte); }
+.card.sem-sinal .card-ts { color: var(--c-perigo); }
+@keyframes sinal-caiu { 0%, 100% { transform: none; } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
 .card-ts { display: flex; align-items: center; gap: 6px; margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--borda); color: var(--apoio); font-size: .76rem; }
 .card-ts svg { width: 12px; height: 12px; flex: none; }
 
