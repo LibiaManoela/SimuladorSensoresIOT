@@ -3,7 +3,7 @@ import random
 import time
 import requests
 
-URL_API = "http://localhost:8080/api/sensor/data"
+URL_API = "http://127.0.0.1:8080/api/sensor/data"
 
 
 class SensorSimulado:

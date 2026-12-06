@@ -7,7 +7,7 @@ Projeto didático para simular sensores IoT, enviar leituras para uma API REST e
 - `api-sensores/app.py`: API FastAPI que recebe e lista leituras.
 - `api-sensores/sensores.db`: banco SQLite criado automaticamente pela API.
 - `simulador-iot/simulador.py`: gera leituras periódicas dos sensores.
-- `dashboard-web/index.html`: dashboard responsável por cards, gráfico e tabela.
+- `dashboard-web/index.html`, `estilo.css` e `app.js`: dashboard com cards animados, gráfico por sensor, tabela ao vivo, alertas e tema claro/escuro.
 
 ## Sensores simulados
 

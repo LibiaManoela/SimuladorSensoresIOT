@@ -1,261 +1,115 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="escuro">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dashboard Sensores IoT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilo.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: "Segoe UI", Arial, sans-serif;
-      color: #344054;
-      background: #f7f8fc;
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
-      --ink: #344054;
-      --muted: #7b8496;
-      --line: #e8eaf1;
-      --surface: #fff;
-      --lavender: #eeeaff;
-      --peach: #fff0e8;
-      --blue: #e8f3fb;
-      --mint: #e8f5ee;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      min-width: 320px;
-      margin: 0;
-      background: #f7f8fc;
-      color: var(--ink);
-    }
-
-    .pagina { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 42px 0 56px; }
-    .cabecalho { margin-bottom: 30px; }
-    .sobretitulo { margin: 0 0 8px; color: #8a82b4; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; }
-    h1 { margin: 0; color: #30364a; font-size: clamp(1.7rem, 4vw, 2.25rem); letter-spacing: -0.04em; }
-    .descricao { margin: 9px 0 0; color: var(--muted); font-size: 0.98rem; }
-    .secao { margin: 0 0 28px; }
-    .titulo-secao { margin: 0 0 14px; color: #434b60; font-size: 1.05rem; font-weight: 650; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
-    .card {
-      min-width: 0;
-      padding: 20px;
-      overflow: hidden;
-      border: 1px solid rgba(75, 85, 110, 0.07);
-      border-radius: 16px;
-      background: var(--surface);
-      box-shadow: 0 5px 18px rgba(48, 54, 74, 0.045);
-    }
-    .card-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .card-nome { margin: 0; color: #50586c; font-size: 0.9rem; font-weight: 650; }
-    .card-id { padding: 5px 9px; border-radius: 20px; color: #626b7e; background: #f2f3f7; font-size: 0.72rem; font-weight: 650; }
-    .card-leitura-label { margin: 22px 0 2px; color: var(--muted); font-size: 0.69rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-    .card-val { margin: 0 0 9px; color: #30364a; font-size: clamp(1.55rem, 3vw, 2rem); font-weight: 650; letter-spacing: -0.04em; line-height: 1.2; overflow-wrap: anywhere; }
-    .card-ts { margin: 0; color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
-    .card--temperatura { background: linear-gradient(145deg, #fff 54%, var(--peach)); }
-    .card--umidade { background: linear-gradient(145deg, #fff 54%, var(--blue)); }
-    .card--luminosidade { background: linear-gradient(145deg, #fff 54%, var(--lavender)); }
-    .card--movimento { background: linear-gradient(145deg, #fff 54%, var(--mint)); }
-    .painel {
-      padding: 22px;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: var(--surface);
-      box-shadow: 0 5px 18px rgba(48, 54, 74, 0.04);
-    }
-    .grafico-wrap { position: relative; height: 300px; }
-    .tabela-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
-    th { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--muted); background: #fafaff; font-size: 0.73rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-    td { padding: 13px 14px; border-bottom: 1px solid #f0f1f5; color: #50586c; font-size: 0.88rem; white-space: nowrap; }
-    tbody tr:last-child td { border-bottom: 0; }
-    tbody tr:hover { background: #fbfaff; }
-    .sensor-tag { display: inline-block; padding: 5px 9px; border-radius: 20px; background: #f1efff; color: #6b62a0; font-size: 0.75rem; font-weight: 650; }
-    .vazio { padding: 24px 14px; color: var(--muted); text-align: center; }
-
-    @media (max-width: 600px) {
-      .pagina { width: calc(100% - 32px); padding-top: 28px; }
-      .cabecalho { margin-bottom: 24px; }
-      .cards { gap: 12px; }
-      .card { padding: 16px; }
-      .card-leitura-label { margin-top: 16px; }
-      .painel { padding: 16px; }
-      .grafico-wrap { height: 250px; }
-      th, td { padding: 11px 12px; }
-    }
-  </style>
 </head>
 <body>
+  <div class="fundo" aria-hidden="true">
+    <span class="bolha bolha--1"></span>
+    <span class="bolha bolha--2"></span>
+    <span class="bolha bolha--3"></span>
+    <span class="grade"></span>
+  </div>
+
   <main class="pagina">
     <header class="cabecalho">
-      <p class="sobretitulo">Painel de monitoramento</p>
-      <h1>Sensores IoT</h1>
-      <p class="descricao">Acompanhe as leituras recentes dos seus dispositivos.</p>
+      <div class="marca">
+        <span class="marca-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/><circle cx="12" cy="12" r="2"/></svg>
+        </span>
+        <div>
+          <p class="sobretitulo">Painel de monitoramento</p>
+          <h1>Sensores <span class="destaque">IoT</span></h1>
+          <p class="descricao">Leituras em tempo real dos dispositivos conectados.</p>
+        </div>
+      </div>
+
+      <div class="acoes">
+        <div class="status" id="status" data-estado="conectando" role="status" aria-live="polite">
+          <span class="status-ponto"></span>
+          <span class="status-texto" id="statusTexto">Conectando…</span>
+          <span class="status-sub" id="statusSub"></span>
+        </div>
+        <button class="botao-tema" id="botaoTema" type="button" aria-label="Alternar tema claro e escuro">
+          <svg class="icone-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icone-lua" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
     </header>
+
+    <section class="kpis" aria-label="Resumo">
+      <div class="kpi" style="--i:0">
+        <span class="kpi-rotulo">Total de registros</span>
+        <span class="kpi-valor" id="kpiTotal">0</span>
+      </div>
+      <div class="kpi" style="--i:1">
+        <span class="kpi-rotulo">Recebidos nesta sessão</span>
+        <span class="kpi-valor" id="kpiSessao">0</span>
+      </div>
+      <div class="kpi" style="--i:2">
+        <span class="kpi-rotulo">Sensores ativos</span>
+        <span class="kpi-valor"><span id="kpiAtivos">0</span><small>/4</small></span>
+      </div>
+      <div class="kpi" style="--i:3">
+        <span class="kpi-rotulo">Último registro</span>
+        <span class="kpi-valor" id="kpiUltimo">—</span>
+      </div>
+    </section>
 
     <section class="secao" aria-labelledby="titulo-sensores">
       <h2 class="titulo-secao" id="titulo-sensores">Visão geral dos sensores</h2>
       <div class="cards" id="cardsSensores"></div>
     </section>
 
-    <section class="secao" aria-labelledby="titulo-grafico">
-      <h2 class="titulo-secao" id="titulo-grafico">Histórico de leituras</h2>
-      <div class="painel">
-        <div class="grafico-wrap">
-          <canvas id="graficoSensores" role="img" aria-label="Grafico com historico das leituras por sensor"></canvas>
+    <div class="duas-colunas">
+      <section class="secao" aria-labelledby="titulo-grafico">
+        <div class="titulo-linha">
+          <h2 class="titulo-secao" id="titulo-grafico">Histórico de leituras</h2>
+          <div class="abas" id="abas" role="tablist" aria-label="Escolher sensor do gráfico"></div>
         </div>
-      </div>
-    </section>
+        <div class="painel">
+          <div class="estatisticas" id="estatisticas"></div>
+          <div class="grafico-wrap">
+            <canvas id="graficoSensores" role="img" aria-label="Gráfico com o histórico do sensor selecionado"></canvas>
+          </div>
+        </div>
+      </section>
 
-    <section class="secao" aria-labelledby="titulo-tabela">
-      <h2 class="titulo-secao" id="titulo-tabela">Leituras recentes</h2>
-      <div class="painel tabela-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Registro</th>
-              <th scope="col">Sensor</th>
-              <th scope="col">Valor</th>
-              <th scope="col">Data e hora</th>
-            </tr>
-          </thead>
-          <tbody id="tabelaLeituras"></tbody>
-        </table>
-      </div>
-    </section>
+      <section class="secao" aria-labelledby="titulo-tabela">
+        <div class="titulo-linha">
+          <h2 class="titulo-secao" id="titulo-tabela">Leituras recentes</h2>
+          <span class="ao-vivo"><span></span>ao vivo</span>
+        </div>
+        <div class="painel painel--tabela">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Registro</th>
+                <th scope="col">Sensor</th>
+                <th scope="col">Valor</th>
+                <th scope="col">Horário</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaLeituras">
+              <tr><td class="vazio" colspan="4">Aguardando leituras…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="rodape">Simulador de Sensores IoT · API FastAPI · atualização a cada 3 s</footer>
   </main>
 
-  <script>
-    const SENSORES = ["T010", "H001", "L001", "M001"];
-    const DETALHES_SENSORES = {
-      T010: { nome: "Temperatura", unidade: "°C", classe: "temperatura" },
-      H001: { nome: "Umidade", unidade: "%", classe: "umidade" },
-      L001: { nome: "Luminosidade", unidade: "lx", classe: "luminosidade" },
-      M001: { nome: "Movimento", unidade: "", classe: "movimento" }
-    };
-    const CORES = {
-      T010: "#e89a83",
-      H001: "#82b7d5",
-      L001: "#a99bd8",
-      M001: "#83b99b"
-    };
+  <div class="toasts" id="toasts" aria-live="polite"></div>
 
-    const ctx = document.getElementById("graficoSensores").getContext("2d");
-    const grafico = new Chart(ctx, {
-      type: "line",
-      data: {
-        labels: [],
-        datasets: SENSORES.map(id => ({
-          label: id,
-          data: [],
-          borderColor: CORES[id],
-          backgroundColor: CORES[id],
-          pointBackgroundColor: CORES[id],
-          pointBorderColor: "#fff",
-          pointBorderWidth: 2,
-          pointRadius: 3,
-          borderWidth: 2,
-          tension: 0.35,
-          spanGaps: true
-        }))
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: false,
-        interaction: { intersect: false, mode: "index" },
-        plugins: {
-          legend: {
-            position: "bottom",
-            labels: { usePointStyle: true, pointStyle: "circle", boxWidth: 8, padding: 20, color: "#697386" }
-          }
-        },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: "#8991a1", maxRotation: 0, autoSkip: true } },
-          y: { grid: { color: "#f0f1f5" }, ticks: { color: "#8991a1" }, border: { display: false } }
-        }
-      }
-    });
-
-    function renderizarCards(dados) {
-      const ultimas = {};
-      for (const item of dados) {
-        if (!ultimas[item.sensorId]) {
-          ultimas[item.sensorId] = item;
-        }
-      }
-
-      const container = document.getElementById("cardsSensores");
-      container.innerHTML = SENSORES.map(id => {
-        const reg = ultimas[id];
-        const sensor = DETALHES_SENSORES[id];
-        const valor = reg
-          ? id === "M001"
-            ? Number(reg.value) ? "Detectado" : "Sem movimento"
-            : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: id === "L001" ? 0 : 1 }).format(reg.value)} ${sensor.unidade}`
-          : "--";
-        const instante = reg ? new Date(reg.timestamp) : null;
-        const dataFormatada = instante && !Number.isNaN(instante.getTime())
-          ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(instante)
-          : reg ? reg.timestamp : "Aguardando primeira leitura";
-        return `
-          <article class="card card--${sensor.classe}">
-            <div class="card-topo">
-              <h3 class="card-nome">${sensor.nome}</h3>
-              <span class="card-id">${id}</span>
-            </div>
-            <p class="card-leitura-label">Última leitura</p>
-            <p class="card-val">${valor}</p>
-            <p class="card-ts">${reg ? `Atualizado em ${dataFormatada}` : dataFormatada}</p>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function renderizarGrafico(dadosCronologicos) {
-      const rotulos = [...new Set(dadosCronologicos.map(item => item.timestamp.slice(11, 19)))];
-      grafico.data.labels = rotulos;
-
-      grafico.data.datasets.forEach(dataset => {
-        dataset.data = rotulos.map(hora => {
-          const encontrado = dadosCronologicos.find(
-            item => item.sensorId === dataset.label && item.timestamp.slice(11, 19) === hora
-          );
-          return encontrado ? encontrado.value : null;
-        });
-      });
-      grafico.update();
-    }
-
-    function renderizarTabela(dados) {
-      const corpo = document.getElementById("tabelaLeituras");
-      corpo.innerHTML = dados.length ? dados.map(item => `
-        <tr>
-          <td>${item.id}</td>
-          <td><span class="sensor-tag">${DETALHES_SENSORES[item.sensorId]?.nome || item.sensorId}</span></td>
-          <td>${item.value}</td>
-          <td>${item.timestamp}</td>
-        </tr>
-      `).join("") : '<tr><td class="vazio" colspan="4">Nenhuma leitura recebida ainda.</td></tr>';
-    }
-
-    async function atualizarDashboard() {
-      try {
-        const resp = await fetch("http://localhost:8080/api/sensor/data?limite=40");
-        const dados = await resp.json();
-        renderizarCards(dados);
-        renderizarGrafico([...dados].reverse());
-        renderizarTabela(dados);
-      } catch (erro) {
-        console.error("Falha ao buscar leituras:", erro);
-      }
-    }
-
-    atualizarDashboard();
-    setInterval(atualizarDashboard, 3000);
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
