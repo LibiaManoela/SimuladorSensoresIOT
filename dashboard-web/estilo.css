@@ -293,7 +293,8 @@ tbody tr:hover td { background: var(--superficie-2); }
 .td-valor { color: var(--titulo); font-weight: 550; }
 .td-hora { color: var(--apoio); font-family: var(--fonte-mono); font-size: .76rem; }
 .sensor-tag { display: inline-flex; align-items: center; gap: 8px; }
-.sensor-tag::before { content: ""; width: 6px; height: 6px; border-radius: 1px; background: var(--cor); }
+.sensor-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cor); box-shadow: 0 0 6px var(--cor); }
+[data-tema="escuro"] .sensor-tag::before { box-shadow: 0 0 10px var(--cor), 0 0 3px var(--cor); }
 .vazio { padding: 28px 16px; color: var(--apoio); text-align: center; }
 
 tr.nova td { animation: linha-nova 2s ease-out both; animation-delay: inherit; }
